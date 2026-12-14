@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알바 배치판</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#141312);--panel:light-dark(#fff,#1f1d1b);--ink:light-dark(#1a1816,#f0ece7);--mute:light-dark(#7a736b,#9d958c);--line:light-dark(#e4e0da,#33302c);--acc:#c8371e;--acc-ink:#fff;--good:light-dark(#1f7a4a,#5fcf92);--warn:light-dark(#b97700,#f0b43c);--bad:light-dark(#c0362c,#ff8a7a);--mid:light-dark(#7a736b,#b5ada4);--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:92px;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:18px max(4vw,16px)}
+h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.03em;font-weight:800}
+h2{font-size:15px;color:var(--mute);font-weight:700;margin:26px 0 10px}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+.hide{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gear{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);display:grid;place-items:center;color:var(--mute);flex:none}
+.gear svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.note{background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.note.warn{color:var(--bad);border:1px solid var(--bad)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.sum button{border:0;background:var(--panel);border-radius:14px;padding:10px 12px;text-align:left;display:grid;gap:0}
+.sum b{font-size:24px;line-height:1.2;font-weight:800}
+.sum span{font-size:13px;color:var(--mute);font-weight:600}
+.sum button[aria-pressed=true]{outline:2px solid var(--ink)}
+.sum .s-ok b{color:var(--good)}.sum .s-thin b{color:var(--warn)}.sum .s-none b{color:var(--bad)}
+.seg{display:flex;background:light-dark(#e6e2dc,#2a2724);border-radius:12px;padding:4px;gap:4px;margin-top:14px}
+.seg .chip{flex:1 1 0;text-align:center;border:0;background:transparent;border-radius:9px;min-height:42px;font-weight:700;color:var(--mute)}
+.seg .chip[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.r .chip[data-v="3"][aria-pressed=true]{background:var(--good);color:#fff}
+.seg.r .chip[data-v="1"][aria-pressed=true]{background:var(--bad);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .chip{min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-weight:600;font-size:14px}
+.chips .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:8px;margin-top:12px}
+.card{background:var(--panel);border:0;border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.rank{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--bg);grid-row:span 2}
+.card.top1 .rank{background:var(--acc);color:var(--acc-ink)}
+.nm{font-weight:700;font-size:17px}
+.meta{grid-column:2/4;color:var(--mute);font-size:13px}
+.memo{grid-column:2/4;font-size:14px;overflow-wrap:anywhere}
+.rt{font-weight:700;font-size:13px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.r3{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.r2{color:var(--mid);background:color-mix(in srgb,var(--mid) 16%,transparent)}
+.r1{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.empty{color:var(--mute);text-align:center;padding:28px 12px;background:var(--panel);border-radius:var(--r);margin-top:12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.tile{position:relative;text-align:left;background:var(--panel);border:0;border-radius:var(--r);padding:12px 12px 12px 14px;display:grid;gap:6px;align-content:start;min-height:112px;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--line)}
+.tile.ok::before{background:var(--good)}.tile.thin::before{background:var(--warn)}.tile.none::before{background:var(--bad)}
+.tile.none{background:color-mix(in srgb,var(--bad) 7%,var(--panel))}
+.tile .hd{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.tile .no{font-size:22px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.tile .cnt{font-size:12px;font-weight:700;color:var(--mute)}
+.tile .pn{font-size:13px;font-weight:600;line-height:1.3;color:var(--mute)}
+.tile .ppl{display:flex;flex-wrap:wrap;gap:4px}
+.tile .p{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.tile .z{font-size:13px;color:var(--bad);font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--bg);width:100%;max-width:640px;max-height:84vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px max(4vw,16px) calc(24px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h3{font-size:22px;margin:0;line-height:1.2}
+.sheet .x{float:right;min-height:44px;min-width:44px;border:0;background:transparent;font-size:26px;color:var(--mute);margin:-6px -8px 0 0}
+form{display:grid;gap:18px;margin-top:16px}
+label.f,.f{display:grid;gap:2px;font-weight:700;font-size:14px;color:var(--mute)}
+.f .seg{margin-top:4px}
+input[type=text],input[type=password],input[type=date],textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1.5px solid transparent;background:var(--panel);font-size:17px;color:var(--ink);font-weight:500}
+input:focus,textarea:focus{border-color:var(--ink);outline:0}
+textarea{min-height:60px;resize:vertical}
+.btn{min-height:54px;border-radius:14px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:17px;width:100%}
+.btn.sec{background:var(--panel);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border-radius:14px;padding:10px 12px}
+.row .t{font-size:15px}
+.row .d{font-size:13px;color:var(--mute)}
+.del{min-height:40px;min-width:48px;border-radius:10px;border:0;background:var(--bg);font-size:13px;font-weight:600;color:var(--mute);flex:none}
+.del.arm{background:var(--bad);color:#fff}
+body:not(.admin) .del,body:not(.admin) .admin-only{display:none!important}
+body.admin .viewer-only{display:none!important}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+.tabs button{flex:1;min-height:64px;border:0;background:transparent;font-size:13px;font-weight:700;color:var(--mute);display:grid;place-items:center;gap:2px}
+.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
+.tabs button[aria-current=true]{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:15px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 id="title">공정 배치도</h1>
+      <p class="sub" id="subtitle">칸마다 해본 사람이 떠요 · 누르면 자세히</p>
+    </div>
+    <button class="gear" id="gear" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="note warn hide" id="msg"></div>
+
+<section id="v-board">
+  <div id="procChips"></div>
+  <div class="sum" id="sum"></div>
+  <div id="boardOut"></div>
+</section>
+<div class="sheet hide" id="sheet" role="dialog" aria-modal="true"><div><div class="grab"></div><button class="x" id="sheetX" aria-label="닫기">×</button><div id="sheetBody"></div></div></div>
+
+<section id="v-add" class="hide">
+  <form id="addForm" class="admin-only" autocomplete="off">
+    <label class="f">이름<input type="text" id="fName" list="nameList" placeholder="이름 입력 (전에 온 사람은 자동완성)" required maxlength="30"></label>
+    <datalist id="nameList"></datalist>
+    <div class="f">공정<div id="fProc"></div></div>
+    <label class="f">날짜<input type="date" id="fDate" required></label>
+    <div class="f">근무조<div class="seg" id="fShift">
+      <button type="button" class="chip" data-v="주간" aria-pressed="true">주간</button>
+      <button type="button" class="chip" data-v="야간" aria-pressed="false">야간</button></div></div>
+    <div class="f">평가<div class="seg r" id="fRate">
+      <button type="button" class="chip" data-v="3" aria-pressed="false">상</button>
+      <button type="button" class="chip" data-v="2" aria-pressed="true">중</button>
+      <button type="button" class="chip" data-v="1" aria-pressed="false">하</button></div></div>
+    <label class="f">메모 (선택)<textarea id="fMemo" maxlength="200" placeholder="예: 속도 빠름, 야간 가능"></textarea></label>
+    <button class="btn" id="saveBtn" type="submit">기록 저장</button>
+  </form>
+  <h2>최근 기록</h2>
+  <div class="list" id="recentList"></div>
+</section>
+
+<section id="v-people" class="hide">
+  <input type="text" id="pSearch" placeholder="🔍 이름 검색" style="margin-top:16px">
+  <div class="list" id="peopleList"></div>
+</section>
+
+<section id="v-set" class="hide">
+  <div class="admin-only">
+    <h2>공정 목록</h2>
+    <p class="sub">이름을 고치면 지난 기록도 같이 바뀌어요.</p>
+    <div class="list" id="procEdit"></div>
+    <form id="procForm" style="grid-template-columns:minmax(0,1fr) auto;display:grid;gap:8px;margin-top:8px">
+      <input type="text" id="procNew" placeholder="새 공정 (예: 41-25 시트)" maxlength="30">
+      <button class="btn" type="submit" style="padding:0 20px;width:auto">추가</button>
+    </form>
+  </div>
+  <h2>관리자 연결</h2>
+  <div class="note" id="adminState"></div>
+  <form id="tokForm">
+    <label class="f">저장소 (아이디/저장소이름)<input type="text" id="tRepo" placeholder="예: myid/alba" autocapitalize="off" spellcheck="false"></label>
+    <label class="f">GitHub 토큰<input type="password" id="tTok" placeholder="github_pat_…" autocapitalize="off" spellcheck="false"></label>
+    <button class="btn" type="submit">연결</button>
+    <button class="btn sec admin-only" type="button" id="tOut">이 폰에서 연결 해제</button>
+  </form>
+</section>
+</div>
+
+<nav class="tabs">
+  <button data-v="board" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>배치</button>
+  <button data-v="add" class="admin-only"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>기록</button>
+  <button data-v="people"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.6 5.2"/></svg>사람</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RT={3:'상',2:'중',1:'하'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const md=s=>{const p=String(s||'').split('-');return p.length===3?(+p[1])+'/'+(+p[2]):s};
+const ago=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d);const n=new Date();n.setHours(0,0,0,0);const k=Math.round((n-t)/864e5);return k<=0?'오늘':k+'일 전'};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+let procs=[],recs=[],sel=null,sha=null;
+const H_TITLE={board:['공정 배치도','칸을 누르면 해본 사람이 떠요'],add:['근무 기록','온 사람 · 공정 · 평가만 고르면 끝'],people:['사람별 이력','누가 어느 공정을 했는지'],set:['설정','공정 목록 · 관리자 연결']};
+let view='board',filt=null;
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)}
+function msg(t){const e=$('msg');e.textContent=t||'';e.classList.toggle('hide',!t)}
+function show(v){
+  for(const s of ['board','add','people','set'])$('v-'+s).classList.toggle('hide',s!==v);
+  if(v==='add'&&!isAdmin())v='board';
+  view=v;
+  for(const s of ['board','add','people','set'])$('v-'+s).classList.toggle('hide',s!==v);
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-current',b.dataset.v===v);
+  $('gear').style.color=v==='set'?'var(--acc)':'';
+  $('title').textContent=H_TITLE[v][0];setSub();
+  ls.set('alba-tab',v);window.scrollTo(0,0);
+}
+$('gear').addEventListener('click',()=>show(view==='set'?'board':'set'));
+function setSub(){const n=new Set(recs.map(r=>r.name)).size;$('subtitle').textContent=view==='board'&&recs.length?`알바 ${n}명 · 기록 ${recs.length}건 · 칸을 누르면 자세히`:H_TITLE[view][1]}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+
+/* ---------- GitHub 저장소 ---------- */
+const guessRepo=()=>{const h=location.hostname,m=/^([^.]+)\.github\.io$/i.exec(h);if(!m)return'';const p=location.pathname.split('/').filter(Boolean)[0];return m[1]+'/'+(p&&!p.endsWith('.html')?p:h)};
+const repo=()=>ls.get('alba-repo')||guessRepo();
+const tok=()=>ls.get('alba-tok');
+const isAdmin=()=>!!(tok()&&repo());
+const b64e=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const API=()=>`https://api.github.com/repos/${repo()}/contents/data.json`;
+const hdr=()=>({Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'});
+
+function apply(d){procs=Array.isArray(d?.processes)?d.processes.map(String):[];recs=(Array.isArray(d?.records)?d.records:[]).filter(r=>r&&r.name&&r.process)}
+async function load(){
+  if(isAdmin()){
+    const r=await fetch(API()+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+    if(!r.ok)throw new Error('gh'+r.status);
+    const j=await r.json();sha=j.sha;apply(JSON.parse(b64d(j.content)));
+  }else{
+    const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('http'+r.status);
+    apply(await r.json());
+  }
+}
+/* 변경 함수 mut(data) 를 최신 파일에 적용해 저장. 충돌 나면 한 번 다시 받아서 재시도 */
+async function commit(mut,label){
+  if(!isAdmin()){toast('관리자 연결이 필요해요');return false}
+  for(let tries=0;tries<2;tries++){
+    try{
+      if(tries)await load();
+      const next={processes:procs.slice(),records:recs.map(r=>({...r}))};
+      if(mut(next)===false)return false;
+      const body=JSON.stringify({message:label||'배치판 업데이트',content:b64e(JSON.stringify(next,null,1)),sha});
+      const r=await fetch(API(),{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body});
+      if(r.status===409||r.status===422){continue}
+      if(r.status===401||r.status===403){msg('토큰이 맞지 않거나 권한이 없어요. 설정에서 다시 연결해 주세요.');return false}
+      if(!r.ok)throw new Error('gh'+r.status);
+      const j=await r.json();sha=j.content.sha;apply(next);renderAll();return true;
+    }catch(e){toast('저장 실패, 잠시 후 다시 시도해 주세요');return false}
+  }
+  toast('다른 곳에서 동시에 고쳤어요. 다시 시도해 주세요');await load().catch(()=>{});renderAll();return false;
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- 화면 ---------- */
+function stats(list){
+  const m=new Map();
+  for(const r of list){
+    const k=r.name;if(!m.has(k))m.set(k,{name:k,n:0,sum:0,last:'',memo:''});
+    const o=m.get(k);o.n++;o.sum+=(+r.rating||2);
+    if(!o.last||r.date>o.last)o.last=r.date;
+    if(r.memo&&!o.memo)o.memo=r.memo;
+  }
+  return [...m.values()].map(o=>({...o,avg:o.sum/o.n}));
+}
+const rateOf=a=>a>=2.5?3:a>=1.6?2:1;
+const ranked=p=>stats(recs.filter(r=>r.process===p)).sort((a,b)=>b.avg-a.avg||b.n-a.n||b.last.localeCompare(a.last));
+const split=p=>{const m=/^\d+-(\S+)\s*(.*)$/.exec(p);return m?[m[1],m[2]||'']:['',p]};
+const lineOf=p=>{const m=/^(\d+)-/.exec(p);return m?m[1]:'기타'};
+const lines=()=>[...new Set(procs.map(lineOf))];
+let line=ls.get('alba-line');
+const inLine=()=>{const l=lines();if(!l.includes(line))line=l[0];return l.length>1?procs.filter(p=>lineOf(p)===line):procs};
+const lineBar=()=>{const l=lines();if(!l.includes(line))line=l[0];return l.length>1?`<div class="seg">${l.map(x=>`<button type="button" class="chip" data-line="${esc(x)}" aria-pressed="${x===line}">${esc(x)}${/^\d+$/.test(x)?'라인':''}</button>`).join('')}</div>`:''};
+function setLine(l){line=l;ls.set('alba-line',l);renderBoard();renderForm()}
+
+let sheetP=null;
+function renderBoard(){
+  if(!procs.length){$('procChips').innerHTML='';$('boardOut').innerHTML='<div class="empty">아직 공정이 없어요.</div>';return}
+  $('procChips').innerHTML=lineBar();
+  const cl=p=>{const k=ranked(p).length;return k>=2?'ok':k===1?'thin':'none'};
+  const all=inLine(),cnt={ok:0,thin:0,none:0};for(const p of all)cnt[cl(p)]++;
+  $('sum').innerHTML=[['ok','2명 이상'],['thin','1명뿐'],['none','경험자 없음']].map(([k,t])=>`<button class="s-${k}" data-f="${k}" aria-pressed="${filt===k}"><b>${cnt[k]}</b><span>${t}</span></button>`).join('');
+  const shown=filt?all.filter(p=>cl(p)===filt):all;
+  if(!shown.length){$('boardOut').innerHTML='<div class="empty">해당하는 공정이 없어요.</div>';if(sheetP)renderSheet();return}
+  $('boardOut').innerHTML='<div class="grid">'+shown.map(p=>{
+    const st=ranked(p),[no,nm]=split(p);
+    const cls=cl(p);
+    const ppl=st.length?`<div class="ppl">${st.slice(0,3).map(o=>`<span class="p r${rateOf(o.avg)}">${esc(o.name)}</span>`).join('')}${st.length>3?`<span class="p" style="color:var(--mute)">+${st.length-3}</span>`:''}</div>`:'<div class="z">경험자 없음</div>';
+    return `<button class="tile ${cls}" data-p="${esc(p)}"><div class="hd"><div class="no">${esc(no)}</div>${st.length?`<span class="cnt">${st.length}명</span>`:''}</div><div class="pn">${esc(nm)}</div>${ppl}</button>`;
+  }).join('')+'</div>';
+  if(sheetP)renderSheet();
+}
+function renderSheet(){
+  const p=sheetP,st=ranked(p);
+  $('sheetBody').innerHTML=`<h3>${esc(p)}</h3><p class="sub">경험자 ${st.length}명 · 평가 좋은 순</p>`+
+    (st.length?'<div class="list">'+st.map((o,i)=>{const r=rateOf(o.avg);return `<div class="card${i===0?' top1':''}"><div class="rank">${i+1}</div><div class="nm">${esc(o.name)}</div><span class="rt r${r}">${RT[r]}</span><div class="meta">${o.n}회 · 최근 ${esc(md(o.last))} (${esc(ago(o.last))})</div>${o.memo?`<div class="memo">${esc(o.memo)}</div>`:''}</div>`}).join('')+'</div>':'<div class="empty">아직 이 공정을 해본 알바가 없어요.</div>')+
+    `<button class="btn admin-only" id="sheetAdd" style="width:100%;margin-top:14px">이 공정으로 기록하기</button>`;
+  $('sheet').classList.remove('hide');
+}
+function closeSheet(){sheetP=null;$('sheet').classList.add('hide')}
+$('boardOut').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;sheetP=b.dataset.p;renderSheet()});
+$('procChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.line)setLine(b.dataset.line)});
+$('sum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=filt===b.dataset.f?null:b.dataset.f;renderBoard()});
+$('sheet').addEventListener('click',e=>{
+  if(e.target.id==='sheet'||e.target.id==='sheetX')return closeSheet();
+  if(e.target.id==='sheetAdd'){const p=sheetP;closeSheet();show('add');renderForm();for(const x of $('fProc').querySelectorAll('button[data-v]'))x.setAttribute('aria-pressed',x.dataset.v===p);$('fName').focus()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetP)closeSheet()});
+
+function seg(id){const w=$(id);w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of w.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b)})}
+seg('fShift');seg('fRate');
+$('fProc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.line)return setLine(b.dataset.line);for(const x of $('fProc').querySelectorAll('button[data-v]'))x.setAttribute('aria-pressed',x===b)});
+const segVal=id=>$(id).querySelector('button[data-v][aria-pressed=true]')?.dataset.v;
+
+function renderForm(){
+  const cur=segVal('fProc');
+  $('fProc').innerHTML=procs.length?lineBar()+'<div class="chips">'+inLine().map(p=>`<button type="button" class="chip" data-v="${esc(p)}" aria-pressed="${p===cur}">${esc(p)}</button>`).join('')+'</div>':'<span class="sub">설정에서 공정을 먼저 추가하세요</span>';
+  $('nameList').innerHTML=[...new Set(recs.map(r=>r.name))].map(n=>`<option value="${esc(n)}">`).join('');
+  const rl=recs.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0)).slice(0,15);
+  $('recentList').innerHTML=rl.length?rl.map(rowHtml).join(''):'<div class="empty">아직 기록이 없어요.</div>';
+}
+function rowHtml(r){return `<div class="row"><div><div class="t"><b>${esc(r.name)}</b> · ${esc(r.process)} <span class="rt r${+r.rating||2}">${RT[+r.rating||2]}</span></div><div class="d">${esc(md(r.date))} ${esc(r.shift||'')}${r.memo?' · '+esc(r.memo):''}</div></div><button class="del" data-id="${esc(r.id)}" aria-label="삭제">삭제</button></div>`}
+
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('fName').value.trim(),process=segVal('fProc');
+  if(!name)return toast('이름을 입력하세요');
+  if(!process)return toast('공정을 고르세요');
+  const rec={id:newId(),date:$('fDate').value||today(),name,process,shift:segVal('fShift')||'주간',rating:+(segVal('fRate')||2),memo:$('fMemo').value.trim(),at:Date.now()};
+  $('saveBtn').disabled=true;$('saveBtn').textContent='저장 중…';
+  if(await commit(d=>{d.records.push(rec)},`기록: ${name} ${process}`)){toast(`${name} · ${process} 저장됨`);$('fName').value='';$('fMemo').value=''}
+  $('saveBtn').disabled=false;$('saveBtn').textContent='기록 저장';
+});
+
+async function delClick(e){
+  const b=e.target.closest('.del');if(!b||!b.dataset.id)return;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='확인';setTimeout(()=>{b.classList.remove('arm');b.textContent='삭제'},3000);return}
+  const id=b.dataset.id;
+  if(await commit(d=>{d.records=d.records.filter(r=>r.id!==id)},'기록 삭제'))toast('삭제됨');
+}
+$('recentList').addEventListener('click',delClick);
+$('peopleList').addEventListener('click',e=>{if(e.target.closest('.del'))return delClick(e);const h=e.target.closest('[data-open]');if(h)h.nextElementSibling.classList.toggle('hide')});
+
+function renderPeople(){
+  const q=$('pSearch').value.trim();
+  const st=stats(recs).filter(o=>!q||o.name.includes(q)).sort((a,b)=>b.last.localeCompare(a.last));
+  if(!st.length){$('peopleList').innerHTML=`<div class="empty">${recs.length?'검색 결과가 없어요.':'아직 기록이 없어요.'}</div>`;return}
+  $('peopleList').innerHTML=st.map(o=>{
+    const mine=recs.filter(r=>r.name===o.name).sort((a,b)=>b.date.localeCompare(a.date));
+    const ps={};for(const r of mine)ps[r.process]=(ps[r.process]||0)+1;
+    const tags=Object.entries(ps).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`${esc(p)} ${n}`).join(' · ');
+    const r=rateOf(o.avg);
+    return `<div><button class="card" data-open style="width:100%;text-align:left;font:inherit;color:inherit"><div class="rank">${o.n}</div><div class="nm">${esc(o.name)}</div><span class="rt r${r}">${RT[r]}</span><div class="meta">${tags}<br>최근 ${esc(md(o.last))} (${esc(ago(o.last))})</div></button><div class="list hide" style="margin:6px 0 4px 12px">${mine.map(rowHtml).join('')}</div></div>`;
+  }).join('');
+}
+$('pSearch').addEventListener('input',renderPeople);
+
+function renderSet(){
+  $('procEdit').innerHTML=procs.length?procs.map((p,i)=>`<div class="row"><input type="text" value="${esc(p)}" data-i="${i}" maxlength="30" aria-label="공정 이름"><button class="del" data-pi="${i}">삭제</button></div>`).join(''):'<div class="empty">공정을 추가해 주세요.</div>';
+  $('tRepo').value=repo();
+  $('adminState').textContent=isAdmin()?`✅ 연결됨 (${repo()}) · 이 폰에서 기록·수정할 수 있어요.`:'지금은 보기 전용이에요. GitHub 토큰을 넣으면 이 폰에서 기록·수정이 열려요. 토큰은 이 폰에만 저장돼요.';
+}
+$('procForm').addEventListener('submit',async e=>{
+  e.preventDefault();const v=$('procNew').value.trim();if(!v)return;
+  if(procs.includes(v))return toast('이미 있는 공정이에요');
+  if(await commit(d=>{d.processes.push(v)},'공정 추가: '+v)){$('procNew').value='';toast(v+' 추가됨')}
+});
+$('procEdit').addEventListener('change',async e=>{
+  const inp=e.target.closest('input[data-i]');if(!inp)return;
+  const old=procs[+inp.dataset.i],nv=inp.value.trim();
+  if(!nv||nv===old){inp.value=old;return}
+  if(procs.includes(nv)){toast('이미 있는 공정이에요');inp.value=old;return}
+  const n=recs.filter(r=>r.process===old).length;
+  if(await commit(d=>{const i=d.processes.indexOf(old);if(i<0)return false;d.processes[i]=nv;for(const r of d.records)if(r.process===old)r.process=nv},`공정 이름 변경: ${old} → ${nv}`))
+    toast(`${old} → ${nv}${n?` (기록 ${n}건 반영)`:''}`);
+  else inp.value=old;
+});
+$('procEdit').addEventListener('click',async e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='확인';setTimeout(()=>{b.classList.remove('arm');b.textContent='삭제'},3000);return}
+  const p=procs[+b.dataset.pi];
+  if(await commit(d=>{d.processes=d.processes.filter(x=>x!==p)},'공정 삭제: '+p))toast('목록에서 뺐어요 (지난 기록은 남아요)');
+});
+
+$('tokForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const r=$('tRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),t=$('tTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(r))return toast('저장소는 아이디/이름 형식으로');
+  if(!t&&!tok())return toast('토큰을 입력하세요');
+  ls.set('alba-repo',r);if(t)ls.set('alba-tok',t);
+  try{await load();$('tTok').value='';refreshMode();renderAll();msg('');toast('관리자 연결됨')}
+  catch(err){ls.set('alba-tok',null);refreshMode();toast('연결 실패: 저장소 이름과 토큰을 확인하세요')}
+});
+$('tOut').addEventListener('click',()=>{ls.set('alba-tok',null);refreshMode();renderAll();toast('연결 해제됨')});
+
+function refreshMode(){document.body.classList.toggle('admin',isAdmin());if(view==='add'&&!isAdmin())show('board')}
+function renderAll(){renderBoard();renderForm();renderPeople();renderSet();
+  setSub()}
+
+$('fDate').value=today();
+{const t=ls.get('alba-tab');if(t&&H_TITLE[t])show(t)}
+refreshMode();renderAll();$('subtitle').textContent='불러오는 중…';
+load().then(()=>{renderAll()}).catch(()=>{
+  msg(isAdmin()?'GitHub에서 데이터를 못 불러왔어요. 설정에서 토큰을 확인해 주세요.':'데이터를 못 불러왔어요. 잠시 후 새로고침해 주세요.');
+});
+}
+</script>
+</body>
+</html>
