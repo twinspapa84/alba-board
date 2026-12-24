@@ -133,6 +133,16 @@
    "rating": 2,
    "shift": "야간",
    "id": "za3ny0ws9gbut44k3ew0"
+  },
+  {
+   "id": "my1mox2qr2ntek",
+   "date": "2026-12-24",
+   "name": "최진혁",
+   "process": "41-16 모듈",
+   "shift": "주간",
+   "rating": 2,
+   "memo": "",
+   "at": 1798120789874
   }
  ]
 }
